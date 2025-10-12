@@ -13,39 +13,15 @@ import { ArrowLeft, LayoutDashboard, AlertTriangle } from 'lucide-react';
 export function DashboardManager() {
   const [selectedDashboard, setSelectedDashboard] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [lateContent, setLateContent] = useState('');
+  const [lateContent] = useState('🚨 This banner appeared after page load!');
 
   useEffect(() => {
-    const start = performance.now();
-    
-    let heavyComputation = 0;
-    for (let i = 0; i < 500000; i++) {
-      heavyComputation += Math.sqrt(i) * Math.random();
-    }
-    
-    setTimeout(() => {
       setIsLoading(false);
-    }, 1500);
   }, []);
 
-  useEffect(() => {
-    setTimeout(() => {
-      setLateContent('🚨 This banner appeared after page load!');
-    }, 3000);
-  }, []);
 
   const handleViewDashboard = (dashboardId: string) => {
     const start = performance.now();
-    
-    let result = 0;
-    for (let i = 0; i < 200000; i++) {
-      result += Math.cos(i) * Math.sin(i);
-    }
-    
-    const allElements = document.querySelectorAll('*');
-    allElements.forEach(el => {
-      el.getBoundingClientRect(); // Force layout
-    });
     
     console.log(`Dashboard selection took: ${performance.now() - start}ms`);
     setSelectedDashboard(dashboardId);
@@ -53,10 +29,6 @@ export function DashboardManager() {
 
   const handleBackToOverview = () => {
     const start = performance.now();
-    
-    for (let i = 0; i < 100000; i++) {
-      Math.random() * Math.PI * Math.E;
-    }
     
     console.log(`Back navigation took: ${performance.now() - start}ms`);
     setSelectedDashboard(null);
@@ -116,12 +88,14 @@ export function DashboardManager() {
   return (
     <div className="min-h-screen bg-background p-6">
       <div className="max-w-7xl mx-auto">
+      <div className="relative">
         {lateContent && (
           <div className="mb-4 p-3 bg-orange-100 border border-orange-300 rounded-lg flex items-center space-x-2">
             <AlertTriangle className="h-5 w-5 text-orange-600" />
             <span className="text-orange-800">{lateContent}</span>
           </div>
         )}
+        </div>
 
         <div className="mb-8">
           <div className="flex items-center space-x-3 mb-2">
@@ -134,7 +108,7 @@ export function DashboardManager() {
           
         </div>
 
-        <div 
+        {/* <div 
           className="mb-8 h-32 rounded-lg bg-cover bg-center"
           style={{
             backgroundImage: 'url(https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1600&h=400&fit=crop)',
@@ -143,7 +117,12 @@ export function DashboardManager() {
           <div className="h-full bg-black bg-opacity-50 flex items-center justify-center rounded-lg">
             <h2 className="text-white text-2xl font-medium">Performance Metrics Dashboard</h2>
           </div>
-        </div>
+        </div> */}
+        <div className="mb-8 h-32 rounded-lg bg-black bg-opacity-50 flex items-center justify-center">
+  <h2 className="text-white text-2xl font-medium">
+    Performance Metrics Dashboard
+  </h2>
+</div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {mockDashboards.map((dashboard) => (

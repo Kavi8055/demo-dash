@@ -1,25 +1,27 @@
 import { useState, useEffect } from 'react';
+import bgImage from '../assets/images/optimized-bg.webp';
 
 export function PerformanceIssues() {
   const [heavyData, setHeavyData] = useState<any[]>([]);
-  const [imageLoaded, setImageLoaded] = useState(false);
   const [dynamicContent, setDynamicContent] = useState('');
 
   useEffect(() => {
-    const start = performance.now();
-    const heavyArray = [];
-    
-    for (let i = 0; i < 100000; i++) {
-      heavyArray.push({
-        id: i,
-        value: Math.random() * 1000,
-        computed: fibonacci(20), // Recursive computation
-        timestamp: Date.now()
-      });
-    }
-    
-    setHeavyData(heavyArray);
-    console.log(`Heavy computation took: ${performance.now() - start}ms`);
+    const timer = setTimeout(() => {
+      const start = performance.now();
+      const heavyArray = [];
+      for (let i = 0; i < 100000; i++) {
+        heavyArray.push({
+          id: i,
+          value: Math.random() * 1000,
+          computed: fibonacci(20),
+          timestamp: Date.now()
+        });
+      }
+      setHeavyData(heavyArray);
+      console.log(`Heavy computation took: ${performance.now() - start}ms`);
+    }, 0);
+  
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -31,19 +33,13 @@ export function PerformanceIssues() {
   }, []);
 
   const handleHeavyClick = () => {
-    const start = performance.now();
-    
+    setTimeout(() => {
     let result = 0;
     for (let i = 0; i < 1000000; i++) {
       result += Math.sqrt(i) * Math.random();
     }
-    
-    const elements = document.querySelectorAll('*');
-    elements.forEach(el => {
-      el.getAttribute('class');
-    });
-    
     alert(`Computation complete! Result: ${Math.floor(result)}`);
+  }, 0);
   };
 
   return (
@@ -53,12 +49,14 @@ export function PerformanceIssues() {
         
         <div className="space-y-2">
           <p>Large unoptimized image (LCP issue):</p>
-          <img 
-            src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&h=800&fit=crop"
-            alt="Large unoptimized image"
-            onLoad={() => setImageLoaded(true)}
-            className="max-w-full"
+          <img
+            src={bgImage}
+            width={1200}
+            height={800}
+            alt="Dashboard Background"
+            
           />
+          
         </div>
       </div>
 
@@ -74,11 +72,13 @@ export function PerformanceIssues() {
 
       <div className="space-y-2">
         <p>Content below will appear after 2 seconds (CLS issue):</p>
-        {dynamicContent && (
-          <div className="p-4 bg-yellow-100 border border-yellow-300 rounded">
-            <p>{dynamicContent}</p>
+        
+          <div className="min-h-[60px] p-4 bg-yellow-100 border border-yellow-300 rounded transition-all"
+          style={{ visibility: dynamicContent ? 'visible' : 'hidden' }}
+          >
+            {dynamicContent && <p>{dynamicContent}</p>}
           </div>
-        )}
+        
         <p>This paragraph will be pushed down when the content above loads.</p>
       </div>
 
@@ -105,7 +105,11 @@ export function PerformanceIssues() {
 
 function fibonacci(n: number): number {
   if (n <= 1) return n;
-  return fibonacci(n - 1) + fibonacci(n - 2);
+  let a = 0, b = 1;
+  for (let i = 2; i <= n; i++) {
+    [a, b] = [b, a + b];
+  }
+  return b;
 }
 
 export function simulateNetworkDelay(ms: number = 1000): Promise<void> {
