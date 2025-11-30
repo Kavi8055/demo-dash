@@ -1,13 +1,36 @@
-import { useState, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
-import { LineChart, Line, AreaChart, Area, PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { analyticsData } from '../../data/mockDashboards';
-import { Users, Eye, MousePointer, Globe } from 'lucide-react';
+import { useState, useEffect, useRef } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../ui/card";
+import {
+  LineChart,
+  Line,
+  AreaChart,
+  Area,
+  PieChart,
+  Pie,
+  Cell,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+import { analyticsData } from "../../data/mockDashboards";
+import { Users, Eye, MousePointer, Globe } from "lucide-react";
 
 export function AnalyticsDashboard() {
   const [dynamicMetrics, setDynamicMetrics] = useState<any[]>([]);
-  const [lateLoadingImage, setLateLoadingImage] = useState('');
+  const [lateLoadingImage, setLateLoadingImage] = useState("");
   const [realtimeData, setRealtimeData] = useState<any[]>([]);
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const imageRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
     const leakyInterval = setInterval(() => {
@@ -19,13 +42,12 @@ export function AnalyticsDashboard() {
           userAgent: navigator.userAgent,
           location: window.location.href,
           screenSize: `${window.screen.width}x${window.screen.height}`,
-          largeString: 'x'.repeat(1000) // 1KB string per object
-        }
+          largeString: "x".repeat(1000), // 1KB string per object
+        },
       }));
-      
-      setRealtimeData(prev => [...prev, ...largeDataSet]);
-    }, 2000);
 
+      setRealtimeData((prev) => [...prev, ...largeDataSet]);
+    }, 2000);
   }, [realtimeData.length]);
 
   useEffect(() => {
@@ -33,61 +55,92 @@ export function AnalyticsDashboard() {
       const scrollData = {
         scrollY: window.scrollY,
         timestamp: Date.now(),
-        elements: Array.from(document.querySelectorAll('*')).map(el => ({
+        elements: Array.from(document.querySelectorAll("*")).map((el) => ({
           tagName: el.tagName,
           className: el.className,
-          rect: el.getBoundingClientRect()
-        }))
+          rect: el.getBoundingClientRect(),
+        })),
       };
-      
-      setDynamicMetrics(prev => [...prev, scrollData]);
+
+      setDynamicMetrics((prev) => [...prev, scrollData]);
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener("scroll", handleScroll);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
   useEffect(() => {
     const start = performance.now();
-    
+
     const metrics = [];
     for (let i = 0; i < 10000; i++) {
       metrics.push({
         id: i,
         value: Math.random() * 1000,
-        timestamp: Date.now() + i
+        timestamp: Date.now() + i,
       });
     }
-    
+
     setDynamicMetrics(metrics);
-    console.log(`Analytics data processing took: ${performance.now() - start}ms`);
+    console.log(
+      `Analytics data processing took: ${performance.now() - start}ms`
+    );
   }, []);
 
   useEffect(() => {
-    setTimeout(() => {
-      setLateLoadingImage('https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=200&fit=crop');
-    }, 2500);
-  }, []);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !imageLoaded) {
+            setLateLoadingImage(
+              "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=200&fit=crop"
+            );
+            setImageLoaded(true);
+            observer.disconnect();
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+
+    if (imageRef.current) {
+      observer.observe(imageRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [imageLoaded]);
   const handleMetricClick = (metricName: string) => {
     const start = performance.now();
-    
+
     let result = 0;
     for (let i = 0; i < 500000; i++) {
       result += Math.sqrt(i) * Math.random();
     }
-    
-    document.querySelectorAll('.metric-card').forEach(el => {
+
+    document.querySelectorAll(".metric-card").forEach((el) => {
       el.getBoundingClientRect();
       el.scrollTop;
     });
-    
+
     alert(`Clicked on ${metricName} - Result: ${Math.floor(result)}`);
   };
 
   return (
     <div className="space-y-6">
+      <div
+        ref={imageRef}
+        className="mb-4 h-32 bg-gray-100 rounded-lg flex items-center justify-center"
+      >
+        {!lateLoadingImage && (
+          <span className="text-gray-500">Loading image...</span>
+        )}
+      </div>
       {lateLoadingImage && (
         <div className="mb-4">
-          <img 
+          <img
             src={lateLoadingImage}
             alt="Late loading banner"
             className="w-full h-32 object-cover rounded-lg"
@@ -98,7 +151,9 @@ export function AnalyticsDashboard() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-medium">Website Analytics</h1>
-          <p className="text-muted-foreground">Track visitor behavior and engagement metrics</p>
+          <p className="text-muted-foreground">
+            Track visitor behavior and engagement metrics
+          </p>
         </div>
         <div className="text-sm text-muted-foreground">
           Last updated: October 7, 2025 at 10:30 AM
@@ -106,23 +161,27 @@ export function AnalyticsDashboard() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card 
+        <Card
           className="metric-card cursor-pointer hover:shadow-lg transition-shadow"
-          onClick={() => handleMetricClick('Total Visitors')}
+          onClick={() => handleMetricClick("Total Visitors")}
         >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Visitors</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              Total Visitors
+            </CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-medium">124.5K</div>
-            <p className="text-xs text-muted-foreground">+12% from last month</p>
+            <p className="text-xs text-muted-foreground">
+              +12% from last month
+            </p>
           </CardContent>
         </Card>
 
-        <Card 
+        <Card
           className="metric-card cursor-pointer hover:shadow-lg transition-shadow"
-          onClick={() => handleMetricClick('Page Views')}
+          onClick={() => handleMetricClick("Page Views")}
         >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Page Views</CardTitle>
@@ -134,9 +193,9 @@ export function AnalyticsDashboard() {
           </CardContent>
         </Card>
 
-        <Card 
+        <Card
           className="metric-card cursor-pointer hover:shadow-lg transition-shadow"
-          onClick={() => handleMetricClick('Click Rate')}
+          onClick={() => handleMetricClick("Click Rate")}
         >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Click Rate</CardTitle>
@@ -144,13 +203,15 @@ export function AnalyticsDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-medium">3.2%</div>
-            <p className="text-xs text-muted-foreground">+0.3% from last month</p>
+            <p className="text-xs text-muted-foreground">
+              +0.3% from last month
+            </p>
           </CardContent>
         </Card>
 
-        <Card 
+        <Card
           className="metric-card cursor-pointer hover:shadow-lg transition-shadow"
-          onClick={() => handleMetricClick('Bounce Rate')}
+          onClick={() => handleMetricClick("Bounce Rate")}
         >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Bounce Rate</CardTitle>
@@ -158,7 +219,9 @@ export function AnalyticsDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-medium">42.1%</div>
-            <p className="text-xs text-muted-foreground">-2.1% from last month</p>
+            <p className="text-xs text-muted-foreground">
+              -2.1% from last month
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -168,7 +231,9 @@ export function AnalyticsDashboard() {
         <Card>
           <CardHeader>
             <CardTitle>Visitor Trends</CardTitle>
-            <CardDescription>Monthly visitors and page views over time</CardDescription>
+            <CardDescription>
+              Monthly visitors and page views over time
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -177,20 +242,20 @@ export function AnalyticsDashboard() {
                 <XAxis dataKey="name" />
                 <YAxis />
                 <Tooltip />
-                <Area 
-                  type="monotone" 
-                  dataKey="visitors" 
+                <Area
+                  type="monotone"
+                  dataKey="visitors"
                   stackId="1"
-                  stroke="#8884d8" 
-                  fill="#8884d8" 
+                  stroke="#8884d8"
+                  fill="#8884d8"
                   fillOpacity={0.6}
                 />
-                <Area 
-                  type="monotone" 
-                  dataKey="pageViews" 
+                <Area
+                  type="monotone"
+                  dataKey="pageViews"
                   stackId="1"
-                  stroke="#82ca9d" 
-                  fill="#82ca9d" 
+                  stroke="#82ca9d"
+                  fill="#82ca9d"
                   fillOpacity={0.6}
                 />
               </AreaChart>
@@ -202,7 +267,9 @@ export function AnalyticsDashboard() {
         <Card>
           <CardHeader>
             <CardTitle>Traffic Sources</CardTitle>
-            <CardDescription>Where your visitors are coming from</CardDescription>
+            <CardDescription>
+              Where your visitors are coming from
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>

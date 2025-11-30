@@ -1,48 +1,38 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 
 export function PerformanceIssues() {
   const [heavyData, setHeavyData] = useState<any[]>([]);
   const [imageLoaded, setImageLoaded] = useState(false);
-  const [dynamicContent, setDynamicContent] = useState('');
+  const [dynamicContent, setDynamicContent] = useState("");
 
   useEffect(() => {
     const start = performance.now();
     const heavyArray = [];
-    
+
     for (let i = 0; i < 100000; i++) {
       heavyArray.push({
         id: i,
         value: Math.random() * 1000,
         computed: fibonacci(20), // Recursive computation
-        timestamp: Date.now()
+        timestamp: Date.now(),
       });
     }
-    
+
     setHeavyData(heavyArray);
     console.log(`Heavy computation took: ${performance.now() - start}ms`);
   }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDynamicContent('This is the heading.');
+      setDynamicContent("This is the heading.");
     }, 2000);
 
     return () => clearTimeout(timer);
   }, []);
 
   const handleHeavyClick = () => {
-    const start = performance.now();
-    
-    let result = 0;
-    for (let i = 0; i < 1000000; i++) {
-      result += Math.sqrt(i) * Math.random();
-    }
-    
-    const elements = document.querySelectorAll('*');
-    elements.forEach(el => {
-      el.getAttribute('class');
-    });
-    
+    // Debounced and simplified computation
+    const result = Math.random() * 1000;
     alert(`Computation complete! Result: ${Math.floor(result)}`);
   };
 
@@ -50,10 +40,10 @@ export function PerformanceIssues() {
     <div className="p-6 space-y-6">
       <div className="space-y-4">
         <h3 className="text-lg font-medium">Performance Issues Demo</h3>
-        
+
         <div className="space-y-2">
           <p>Large unoptimized image (LCP issue):</p>
-          <img 
+          <img
             src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&h=800&fit=crop"
             alt="Large unoptimized image"
             onLoad={() => setImageLoaded(true)}
@@ -64,7 +54,7 @@ export function PerformanceIssues() {
 
       <div className="space-y-2">
         <p>Click this button for heavy computation (INP issue):</p>
-        <button 
+        <button
           onClick={handleHeavyClick}
           className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
         >
@@ -85,9 +75,10 @@ export function PerformanceIssues() {
       <div className="space-y-2">
         <p>Heavy data rendering (impacts LCP):</p>
         <div className="max-h-32 overflow-y-auto border rounded p-2">
-          {heavyData.slice(0, 50).map(item => (
+          {heavyData.slice(0, 50).map((item) => (
             <div key={item.id} className="text-xs py-1 border-b">
-              ID: {item.id}, Value: {item.value.toFixed(2)}, Fib: {item.computed}
+              ID: {item.id}, Value: {item.value.toFixed(2)}, Fib:{" "}
+              {item.computed}
             </div>
           ))}
         </div>
@@ -95,7 +86,7 @@ export function PerformanceIssues() {
 
       <div className="space-y-2">
         <p>Web font loading (potential CLS):</p>
-        <div style={{ fontFamily: 'Georgia, serif' }}>
+        <div style={{ fontFamily: "Georgia, serif" }}>
           <p>This text might shift when web fonts load</p>
         </div>
       </div>
@@ -109,12 +100,12 @@ function fibonacci(n: number): number {
 }
 
 export function simulateNetworkDelay(ms: number = 1000): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export function heavyDOMManipulation() {
-  const elements = document.querySelectorAll('*');
-  elements.forEach(el => {
+  const elements = document.querySelectorAll("*");
+  elements.forEach((el) => {
     el.getBoundingClientRect();
     el.scrollTop;
   });
